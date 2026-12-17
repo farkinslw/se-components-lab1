@@ -20,9 +20,9 @@ flowchart LR
         UC4(["UC-04: Керувати переговорними кімнатами"])
     end
 
-    Admin -.->|узагальнення актора| Resident
+    Admin -.->|"узагальнення актора"| Resident
     Resident --> UC1
-    UC1 -.->|<<include>>| UC2
-    UC3 -.->|<<extend>>| UC1
+    UC1 -.->|"include"| UC2
+    UC3 -.->|"extend"| UC1
     Admin --> UC4
     PaymentGW --> UC2
