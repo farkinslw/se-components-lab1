@@ -10,28 +10,44 @@ sequenceDiagram
     participant MeetingRoomService
     participant BookingRepository
     participant PaymentService
-    participant PaymentGateway
+    actor PaymentGateway
 
     User->>BookingController: createBooking(roomId, start, end)
     activate BookingController
     BookingController->>MeetingRoomService: checkAvailability(roomId, start, end)
     activate MeetingRoomService
     MeetingRoomService->>BookingRepository: hasOverlap(roomId, start, end)
+    activate BookingRepository
     BookingRepository-->>MeetingRoomService: false
+    deactivate BookingRepository
     MeetingRoomService-->>BookingController: available = true
     deactivate MeetingRoomService
 
-    alt room and slot available
-        BookingController->>PaymentService: processPayment(bookingDraftId, amount)
-        activate PaymentService
-        PaymentService->>PaymentGateway: charge()
-        PaymentGateway-->>PaymentService: approved
-        PaymentService-->>BookingController: paymentSuccess
-        deactivate PaymentService
+    BookingController->>BookingRepository: saveBooking(PENDING)
+    activate BookingRepository
+    BookingRepository-->>BookingController: pendingBooking
+    deactivate BookingRepository
+
+    BookingController->>PaymentService: processPayment(pendingBooking.id, amount)
+    activate PaymentService
+    PaymentService->>PaymentGateway: charge()
+    activate PaymentGateway
+    PaymentGateway-->>PaymentService: paymentConfirmed
+    deactivate PaymentGateway
+    PaymentService-->>BookingController: paymentSuccess
+    deactivate PaymentService
+
+    alt payment confirmed
         BookingController->>BookingRepository: saveBooking(CONFIRMED)
-        BookingRepository-->>BookingController: savedBooking
+        activate BookingRepository
+        BookingRepository-->>BookingController: confirmedBooking
+        deactivate BookingRepository
         BookingController-->>User: bookingConfirmed
-    else slot unavailable
-        BookingController-->>User: slotUnavailable
+    else payment declined
+        BookingController->>BookingRepository: markPaymentFailed(pendingBooking.id)
+        activate BookingRepository
+        BookingRepository-->>BookingController: updated(PAYMENT_FAILED)
+        deactivate BookingRepository
+        BookingController-->>User: paymentDeclinedError
     end
     deactivate BookingController
