@@ -52,8 +52,6 @@ sequenceDiagram
     end
     deactivate BookingController
 
-## Сценарій 2: Відхилення пересічного слоту при збереженні суміжного інтервалу
-
 sequenceDiagram
     autonumber
     actor User
@@ -87,7 +85,6 @@ sequenceDiagram
     end
     deactivate BookingController
 
-## Сценарій 3: Переведення бронювання у PAYMENT_FAILED при помилці або таймауті оплати
 
 sequenceDiagram
     autonumber
