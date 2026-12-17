@@ -1,23 +1,26 @@
-# Компонентна архітектура BrewQueue (чернетка 1)
+# Компонентна архітектура BrewQueue
 
-Діаграма описує основні компоненти системи замовлення кави та самовивозу, їхні інтерфейси, залежності та зовнішні інтеграції.
+Діаграма показує межу системи, внутрішні компоненти з їхніми інтерфейсами, напрямок залежностей та зовнішні інтеграції.
 
 ```mermaid
 flowchart LR
-    UI["Web/Mobile UI<br/>(provided: UserActions)"]
-    API["Backend API<br/>(provided: REST/Auth<br/>required: OrderCmd, Query)"]
-    OrderSvc["Order & Queue Service<br/>(provided: OrderCmd, QueueQuery)"]
-    NotifSvc["Notification Service<br/>(provided: NotifyCmd)"]
-    DAL["Data Access Layer<br/>(provided: RepoPort)"]
-    DB[("PostgreSQL")]
+    subgraph BrewQueueSystem["Межа системи: BrewQueue"]
+        UI["Web/Mobile UI<br/>(provided: UserActions)"]
+        API["Backend API<br/>(provided: REST/Auth<br/>required: OrderCmd, Query)"]
+        OrderSvc["Order & Queue Service<br/>(provided: OrderCmd, QueueQuery<br/>required: RepoPort, NotifyCmd)"]
+        NotifSvc["Notification Service<br/>(provided: NotifyCmd<br/>required: MsgPort)"]
+        DAL["Data Access Layer<br/>(provided: RepoPort, MsgPort<br/>required: DbConn)"]
+        DB[("PostgreSQL")]
+    end
 
-    PaymentExt["External: Payment Provider"]
-    MsgExt["External: Push/Email Provider"]
+    PaymentExt["Зовнішня система: Payment Provider"]
+    MsgExt["Зовнішня система: Push/Email Provider"]
 
     UI -->|"uses REST/Auth"| API
-    API -->|"calls OrderCmd/Query"| OrderSvc
-    API -->|"calls NotifyCmd"| NotifSvc
-    DAL -->|"used by OrderSvc (draft error)"| OrderSvc
-    OrderSvc -->|"reads/writes DB"| DB
-    API -->|"charges payment"| PaymentExt
-    NotifSvc -->|"sends push/email"| MsgExt
+    API -->|"uses OrderCmd, QueueQuery"| OrderSvc
+    OrderSvc -->|"uses RepoPort"| DAL
+    OrderSvc -->|"uses NotifyCmd"| NotifSvc
+    NotifSvc -->|"uses MsgPort"| DAL
+    DAL -->|"reads/writes via DbConn"| DB
+    API -->|"initiates checkout"| PaymentExt
+    DAL -->|"dispatches messages"| MsgExt
