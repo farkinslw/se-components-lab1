@@ -51,6 +51,10 @@ sequenceDiagram
         BookingController-->>User: paymentDeclinedError
     end
     deactivate BookingController
+```
+## Сценарій 2: Відхилення пересічного слоту при збереженні суміжного інтервалу
+
+```mermaid
 
 sequenceDiagram
     autonumber
@@ -84,8 +88,11 @@ sequenceDiagram
         BookingController-->>User: adjacentSlotAvailable
     end
     deactivate BookingController
+```
 
+## Сценарій 3: Переведення бронювання у PAYMENT_FAILED при помилці або таймауті оплати
 
+```mermaid
 sequenceDiagram
     autonumber
     actor User
