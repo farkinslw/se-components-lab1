@@ -22,7 +22,7 @@ sequenceDiagram
     deactivate MeetingRoomService
 
     alt room and slot available
-        BookingController->>PaymentService: pay(bookingDraftId, amount)
+        BookingController->>PaymentService: processPayment(bookingDraftId, amount)
         activate PaymentService
         PaymentService->>PaymentGateway: charge()
         PaymentGateway-->>PaymentService: approved
@@ -31,7 +31,7 @@ sequenceDiagram
         BookingController->>BookingRepository: saveBooking(CONFIRMED)
         BookingRepository-->>BookingController: savedBooking
         BookingController-->>User: bookingConfirmed
-        deactivate BookingController
     else slot unavailable
         BookingController-->>User: slotUnavailable
     end
+    deactivate BookingController
